@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Igreja CEV - Comunidade Evangélica Vinde</title>
+    <link rel="stylesheet" href="app/style.css">
+    <!-- Fontes elegantes e modernas -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <img src="app/assets/logo.png" alt="Logo CEV">
+                <span>IGREJA CEV</span>
+            </div>
+            <nav>
+                <a href="#avisos">Avisos</a>
+                <a href="#agenda">Agenda</a>
+                <a href="#eventos">Eventos</a>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSeNsveTseoQTt7eTGn42jI331-3V3-1MDxhSiJIMLiNP0dfTQ/viewform"
+                    target="_blank" class="btn-membro">Seja membro</a>
+                <a href="https://www.instagram.com/igreja_cev/" target="_blank" class="btn-instagram">Nosso
+                    Instagram</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Comunidade Evangélica Vinde</h1>
+            <p>Um lugar de adoração, comunhão e palavra.</p>
+        </div>
+    </section>
+
+    <!-- SEÇÃO DE AVISOS (CARROSSEL) -->
+    <section id="avisos" class="section-padding container">
+        <h2 class="section-title">Avisos Importantes</h2>
+        <div class="carousel-container">
+            <div class="carousel-track" id="avisos-track">
+                <!-- Inserido dinamicamente via JS -->
+                <p class="loading">Carregando avisos...</p>
+            </div>
+            <button class="carousel-btn prev" id="prev-aviso">&#10094;</button>
+            <button class="carousel-btn next" id="next-aviso">&#10095;</button>
+        </div>
+    </section>
+
+    <!-- SEÇÃO DE AGENDA (CALENDÁRIO) -->
+    <section id="agenda" class="section-padding bg-alt">
+        <div class="container">
+            <h2 class="section-title">Agenda Mensal</h2>
+            <p class="subtitle">Passe o mouse por cima dos dias marcados em vermelho para ver a programação.</p>
+            <div class="calendar-wrapper">
+                <div class="calendar-header">
+                    <h3 id="calendar-month-year">Aqui viria o mês e ano</h3>
+                </div>
+                <div class="calendar-grid">
+                    <div class="day-name">Dom</div>
+                    <div class="day-name">Seg</div>
+                    <div class="day-name">Ter</div>
+                    <div class="day-name">Qua</div>
+                    <div class="day-name">Qui</div>
+                    <div class="day-name">Sex</div>
+                    <div class="day-name">Sáb</div>
+                    <div class="calendar-days" id="calendar-days">
+                        <!-- Dias gerados dinamicamente via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEÇÃO DE EVENTOS (ACCORDION/DROPDOWN) -->
+    <section id="eventos" class="section-padding container">
+        <h2 class="section-title">Próximos Eventos</h2>
+        <div class="events-accordion" id="eventos-accordion">
+            <!-- Inserido dinamicamente via JS -->
+            <p class="loading">Carregando eventos...</p>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container footer-content">
+            <p>&copy; 2026 Igreja CEV - Comunidade Evangélica Vinde. Todos os direitos reservados.</p>
+            <p>Siga-nos no Instagram: <a href="https://www.instagram.com/igreja_cev/" target="_blank">@igreja_cev</a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="app/script.js"></script>
+</body>
+
+</html>
