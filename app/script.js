@@ -100,9 +100,10 @@ function configurarCarrossel() {
     });
 }
 
-// 2. DROPDOWN DE EVENTOS COM AS THUMBS
+// 2. DROPDOWN DE EVENTOS (BUSCA EXATA DAS COLUNAS)
 function getEventos() {
     const accordion = document.getElementById('eventos-accordion');
+    if (!accordion) return;
 
     fetch(`${api_url}${eventos}`)
         .then(res => res.json())
@@ -113,26 +114,54 @@ function getEventos() {
                 return;
             }
 
-            data.forEach((item, index) => {
+            data.forEach((item) => {
                 const itemDiv = document.createElement('div');
                 itemDiv.className = 'accordion-item';
 
-                const nome = item.nome || "Evento sem Nome";
-                const dataEv = item.data || "";
-                const link = item['link inscrição'] || item.link || "";
-                const desc = item['outras descrições'] || item.descricao || "";
+                // Normalizador com prioridade de palavras-chave mais específicas
+                const getItemValue = (palavraChave) => {
+                    const keyEncontrada = Object.keys(item).find(k => 
+                        k.trim().toLowerCase().includes(palavraChave.toLowerCase())
+                    );
+                    return keyEncontrada && item[keyEncontrada] ? item[keyEncontrada].toString().trim() : "";
+                };
 
-                // Usa uma thumb da lista de maneira cíclica para cada evento
-                const thumbImage = thumbsList[index % thumbsList.length];
+                const nome = getItemValue('nome') || "Evento sem Nome";
+                const dataEv = getItemValue('data');
+                
+                // Busca de forma isolada e específica para não misturar os dois links
+                const instaUrl = getItemValue('instagram');
+                const link = getItemValue('inscrição') || getItemValue('inscricao');
+                const desc = getItemValue('outras') || getItemValue('descrições') || getItemValue('descricao');
+
+                // Botão do Instagram (só renderiza se houver o link do Instagram)
+                let htmlMidia = '';
+                if (instaUrl) {
+                    const fullInstaUrl = instaUrl.startsWith('http') ? instaUrl : `https://${instaUrl}`;
+                    htmlMidia = `
+                        <div style="margin-bottom: 12px;">
+                            <a href="${fullInstaUrl}" target="_blank" class="event-link" style="background:#e1306c; color:#fff !important;">
+                                📷 Ver publicação no Instagram
+                            </a>
+                        </div>`;
+                }
+
+                // Botão de Inscrição (só renderiza se o campo de INSCRIÇÃO estiver preenchido)
+                let htmlInscricao = '';
+                if (link) {
+                    const fullLink = link.startsWith('http') ? link : `https://${link}`;
+                    htmlInscricao = `<a href="${fullLink}" target="_blank" class="event-link">Inscreva-se Aqui</a>`;
+                }
 
                 itemDiv.innerHTML = `
                     <div class="accordion-header">
-                        <span>${nome} ${dataEv ? '- ' + dataEv : ''}</span>
+                        <span><strong>${nome}</strong> ${dataEv ? '- ' + dataEv : ''}</span>
                         <span>&#9662;</span>
                     </div>
                     <div class="accordion-content">
-                        ${desc ? `<p><strong>Descrição:</strong> ${desc}</p>` : ''}
-                        ${link ? `<a href="${link.startsWith('http') ? link : 'https://' + link}" target="_blank" class="event-link">Inscreva-se Aqui</a>` : ''}
+                        ${htmlMidia}
+                        ${desc ? `<p class="event-desc"><strong>Descrição:</strong> ${desc}</p>` : ''}
+                        ${htmlInscricao}
                     </div>
                 `;
                 accordion.appendChild(itemDiv);
