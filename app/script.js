@@ -131,7 +131,6 @@ function getEventos() {
                         <span>&#9662;</span>
                     </div>
                     <div class="accordion-content">
-                        <img src="${thumbImage}" alt="${nome}" class="event-banner">
                         ${desc ? `<p><strong>Descrição:</strong> ${desc}</p>` : ''}
                         ${link ? `<a href="${link.startsWith('http') ? link : 'https://' + link}" target="_blank" class="event-link">Inscreva-se Aqui</a>` : ''}
                     </div>
