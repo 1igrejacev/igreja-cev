@@ -58,7 +58,7 @@ body {
 header {
     background: var(--primary);
     color: var(--text-light);
-    padding: 20px 0;
+    padding: 15px 0;
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -72,22 +72,55 @@ header {
 }
 
 .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     font-weight: 700;
-    font-size: 1.5rem;
-    letter-spacing: 2px;
+    font-size: 1.3rem;
+    letter-spacing: 1px;
     color: var(--accent);
+    white-space: nowrap;
+}
+
+.logo img {
+    height: 35px;
+    width: auto;
+    object-fit: contain;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 nav a {
     color: var(--text-light);
     text-decoration: none;
-    margin-left: 20px;
     font-weight: 600;
+    font-size: 0.95rem;
     transition: color 0.3s;
+    white-space: nowrap; /* Evita quebra do texto do link */
 }
 
 nav a:hover {
     color: var(--accent);
+}
+
+/* BOTÕES DE NAVEGAÇÃO */
+.btn-membro {
+    border: 2px solid var(--accent);
+    color: var(--accent) !important;
+    padding: 6px 14px;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    display: inline-block;
+}
+
+.btn-membro:hover {
+    background: var(--accent);
+    color: var(--primary) !important;
 }
 
 .btn-instagram {
@@ -95,21 +128,64 @@ nav a:hover {
     color: var(--primary) !important;
     padding: 8px 16px;
     border-radius: 20px;
+    white-space: nowrap;
+    display: inline-block;
 }
 
-/* HERO */
+/* HAMBURGUER (MOBILE) */
+.mobile-menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 1.8rem;
+    cursor: pointer;
+}
+
+/* HERO SLIDESHOW */
 .hero {
-    background: linear-gradient(rgba(15, 32, 39, 0.8), rgba(32, 58, 67, 0.8)), url('https://picsum.photos/1920/1080?blur=2') no-repeat center center/cover;
-    height: 45vh;
+    position: relative;
+    height: 50vh;
+    min-height: 320px;
     display: flex;
     justify-content: center;
     align-items: center;
     text-align: center;
     color: var(--text-light);
+    overflow: hidden;
+}
+
+.hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: background-image 1s ease-in-out;
+    z-index: 1;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(15, 32, 39, 0.75), rgba(32, 58, 67, 0.75));
+    z-index: 2;
+}
+
+.hero-text {
+    position: relative;
+    z-index: 3;
+    padding: 0 20px;
 }
 
 .hero-text h1 {
-    font-size: 3rem;
+    font-size: 2.5rem;
     margin-bottom: 10px;
 }
 
@@ -130,13 +206,13 @@ nav a:hover {
 
 .carousel-track {
     width: 100%;
-    padding: 30px 60px;
+    padding: 30px 50px;
     text-align: center;
 }
 
 .carousel-item {
     display: none;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     animation: fadeIn 0.5s ease-in-out;
 }
 
@@ -151,19 +227,20 @@ nav a:hover {
     background: rgba(15, 32, 39, 0.1);
     border: none;
     color: var(--primary);
-    font-size: 1.5rem;
-    padding: 10px;
+    font-size: 1.3rem;
+    padding: 8px 12px;
     cursor: pointer;
     border-radius: 50%;
     transition: background 0.3s;
+    z-index: 5;
 }
 
 .carousel-btn:hover {
     background: rgba(15, 32, 39, 0.2);
 }
 
-.prev { left: 10px; }
-.next { right: 10px; }
+.prev { left: 8px; }
+.next { right: 8px; }
 
 /* CALENDÁRIO */
 .subtitle {
@@ -200,6 +277,7 @@ nav a:hover {
     font-weight: 600;
     color: var(--secondary);
     padding: 5px 0;
+    font-size: 0.9rem;
 }
 
 .calendar-days {
@@ -218,7 +296,6 @@ nav a:hover {
     border: 1px solid #eee;
 }
 
-/* Evento no calendário */
 .calendar-day.has-event {
     background-color: var(--event-red);
     color: white;
@@ -226,7 +303,7 @@ nav a:hover {
     cursor: pointer;
 }
 
-/* Tooltip (balão ao passar o mouse) */
+/* Tooltip (balão ao passar o mouse ou ao clicar no mobile) */
 .calendar-day .tooltip {
     visibility: hidden;
     width: 200px;
@@ -236,19 +313,21 @@ nav a:hover {
     border-radius: 6px;
     padding: 10px;
     position: absolute;
-    z-index: 10;
+    z-index: 100;
     bottom: 125%;
     left: 50%;
     transform: translateX(-50%);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
     opacity: 0;
     transition: opacity 0.3s;
     font-size: 0.8rem;
     font-weight: 400;
     line-height: 1.3;
+    pointer-events: none;
 }
 
-.calendar-day.has-event:hover .tooltip {
+.calendar-day.has-event:hover .tooltip,
+.calendar-day.has-event.active-tooltip .tooltip {
     visibility: visible;
     opacity: 1;
 }
@@ -294,7 +373,15 @@ nav a:hover {
 
 .accordion-content.open {
     padding: 20px;
-    max-height: 500px; /* Ajuste seguro para animação */
+    max-height: 800px;
+}
+
+.event-banner {
+    width: 100%;
+    max-height: 250px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 15px;
 }
 
 .event-link {
@@ -303,10 +390,11 @@ nav a:hover {
     background: var(--accent);
     color: var(--primary);
     text-decoration: none;
-    padding: 6px 15px;
+    padding: 8px 18px;
     border-radius: 4px;
     font-weight: 600;
     font-size: 0.9rem;
+    white-space: nowrap;
 }
 
 /* FOOTER */
@@ -329,46 +417,60 @@ footer a {
     to { opacity: 1; }
 }
 
+/* MEDIA QUERIES (ADAPTAÇÃO PARA CELULARES E TABLETS) */
+@media (max-width: 850px) {
+    .mobile-menu-btn {
+        display: block;
+    }
 
-/* AJUSTE DA LOGO NO HEADER */
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 10px; /* Espaço entre a imagem e o texto */
-    font-weight: 700;
-    font-size: 1.4rem;
-    letter-spacing: 2px;
-    color: var(--accent);
-}
+    nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: var(--primary);
+        flex-direction: column;
+        padding: 20px;
+        gap: 15px;
+        box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+    }
 
-.logo img {
-    height: 35px; /* Deixa a logo exatamente da altura proporcional do texto */
-    width: auto;
-    object-fit: contain;
-}
+    nav.active {
+        display: flex;
+    }
 
-/* ESTILO DO BOTÃO SEJA MEMBRO */
-.btn-membro {
-    border: 2px solid var(--accent);
-    color: var(--accent) !important;
-    padding: 6px 14px;
-    border-radius: 20px;
-    transition: all 0.3s ease;
-}
+    nav a {
+        margin-left: 0;
+        text-align: center;
+        width: 100%;
+    }
 
-.btn-membro:hover {
-    background: var(--accent);
-    color: var(--primary) !important;
-}
+    .btn-membro, .btn-instagram {
+        text-align: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
 
-/* HERO COM SUA IMAGEM LOCAL (THUMB1) */
-.hero {
-    background: linear-gradient(rgba(15, 32, 39, 0.75), rgba(32, 58, 67, 0.75)), 
-                url('assets/thumb1.jpg') no-repeat center center/cover;
-    height: 45vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    color: var(--text-light);
+    .hero-text h1 {
+        font-size: 1.8rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+    }
+
+    .calendar-wrapper {
+        padding: 10px;
+    }
+
+    .calendar-day {
+        padding: 8px 0;
+        font-size: 0.85rem;
+    }
+
+    .calendar-day .tooltip {
+        width: 150px;
+        font-size: 0.75rem;
+    }
 }
