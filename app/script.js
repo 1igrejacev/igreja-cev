@@ -3,26 +3,69 @@ const agendas = '?acao=agendas';
 const avisos = '?acao=avisos';
 const eventos = '?acao=eventos';
 
-// Configuração fixa do mês alvo baseado nos seus dados (Julho de 2026)
 const ANO_ALVO = 2026;
 const MES_ALVO = 6; // 0 = Janeiro, 6 = Julho
 
+// Lista de thumbs para alternar dinamicamente no fundo do topo (Hero)
+const thumbsList = [
+    'app/assets/thumb1.jpg',
+    'app/assets/thumb2.jpg',
+    'app/assets/thumb3.jpg',
+    'app/assets/thumb4.png'
+];
+
 window.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('calendar-month-year').innerText = `${getMonthName(MES_ALVO)}  ${ANO_ALVO}`;
+    document.getElementById('calendar-month-year').innerText = `${getMonthName(MES_ALVO)} ${ANO_ALVO}`;
+    
+    initHeroSlideshow();
+    initMobileMenu();
     getAvisos();
     getEventos();
-    getAgendas(); // Chamado por último para cruzar dados com o calendário
+    getAgendas();
 });
+
+// SLIDESHOW DINÂMICO PARA AS THUMBS NO HERO
+function initHeroSlideshow() {
+    const heroBg = document.getElementById('hero-bg');
+    if (!heroBg) return;
+
+    let currentThumbIndex = 0;
+    heroBg.style.backgroundImage = `url('${thumbsList[0]}')`;
+
+    setInterval(() => {
+        currentThumbIndex = (currentThumbIndex + 1) % thumbsList.length;
+        heroBg.style.backgroundImage = `url('${thumbsList[currentThumbIndex]}')`;
+    }, 4000); // Alterna a imagem a cada 4 segundos
+}
+
+// MENU RESPONSIVO PARA SMARTPHONES
+function initMobileMenu() {
+    const btn = document.getElementById('mobile-menu-btn');
+    const nav = document.getElementById('nav-menu');
+
+    if (btn && nav) {
+        btn.addEventListener('click', () => {
+            nav.classList.toggle('active');
+        });
+
+        // Fecha o menu ao clicar em algum link interno
+        nav.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                nav.classList.remove('active');
+            });
+        });
+    }
+}
 
 // 1. CARROSSEL DE AVISOS
 function getAvisos() {
     const track = document.getElementById('avisos-track');
-    
+
     fetch(`${api_url}${avisos}`)
         .then(res => res.json())
         .then(data => {
             track.innerHTML = '';
-            if(!data || data.length === 0) {
+            if (!data || data.length === 0) {
                 track.innerHTML = '<p class="loading">Nenhum aviso no momento.</p>';
                 return;
             }
@@ -42,7 +85,7 @@ function getAvisos() {
 function configurarCarrossel() {
     let currentIndex = 0;
     const items = document.querySelectorAll('.carousel-item');
-    if(items.length <= 1) return;
+    if (items.length <= 1) return;
 
     document.getElementById('next-aviso').addEventListener('click', () => {
         items[currentIndex].classList.remove('active');
@@ -57,7 +100,7 @@ function configurarCarrossel() {
     });
 }
 
-// 2. DROPDOWN DE EVENTOS
+// 2. DROPDOWN DE EVENTOS COM AS THUMBS
 function getEventos() {
     const accordion = document.getElementById('eventos-accordion');
 
@@ -65,27 +108,30 @@ function getEventos() {
         .then(res => res.json())
         .then(data => {
             accordion.innerHTML = '';
-            if(!data || data.length === 0) {
+            if (!data || data.length === 0) {
                 accordion.innerHTML = '<p class="loading">Nenhum evento programado.</p>';
                 return;
             }
 
-            data.forEach(item => {
+            data.forEach((item, index) => {
                 const itemDiv = document.createElement('div');
                 itemDiv.className = 'accordion-item';
 
-                // Tratando campos opcionais ou nomes de chaves tratados pelo backend
                 const nome = item.nome || "Evento sem Nome";
                 const dataEv = item.data || "";
                 const link = item['link inscrição'] || item.link || "";
                 const desc = item['outras descrições'] || item.descricao || "";
 
+                // Usa uma thumb da lista de maneira cíclica para cada evento
+                const thumbImage = thumbsList[index % thumbsList.length];
+
                 itemDiv.innerHTML = `
                     <div class="accordion-header">
-                        <span>${nome} - ${dataEv}</span>
+                        <span>${nome} ${dataEv ? '- ' + dataEv : ''}</span>
                         <span>&#9662;</span>
                     </div>
                     <div class="accordion-content">
+                        <img src="${thumbImage}" alt="${nome}" class="event-banner">
                         ${desc ? `<p><strong>Descrição:</strong> ${desc}</p>` : ''}
                         ${link ? `<a href="${link.startsWith('http') ? link : 'https://' + link}" target="_blank" class="event-link">Inscreva-se Aqui</a>` : ''}
                     </div>
@@ -124,25 +170,21 @@ function gerarCalendario(agendasData) {
     const grid = document.getElementById('calendar-days');
     grid.innerHTML = '';
 
-    // Mapeia eventos da agenda organizados por dia do mês alvo (Julho 2026)
     const eventosMapeados = {};
     agendasData.forEach(item => {
-        if(item.data) {
-            // Ex extraído de "05/07/2026"
+        if (item.data) {
             const partes = item.data.split('/');
             const dia = parseInt(partes[0], 10);
-            const mes = parseInt(partes[1], 10) - 1; 
+            const mes = parseInt(partes[1], 10) - 1;
             const ano = parseInt(partes[2], 10);
 
-            if(ano === ANO_ALVO && mes === MES_ALVO) {
-                if(!eventosMapeados[dia]) eventosMapeados[dia] = [];
+            if (ano === ANO_ALVO && mes === MES_ALVO) {
+                if (!eventosMapeados[dia]) eventosMapeados[dia] = [];
                 eventosMapeados[dia].push(item);
             }
         }
     });
 
-    // Primeiros dias em branco para alinhar o dia da semana inicial de Julho/2026
-    // 01 de Julho de 2026 cai em uma Quarta-feira (Index 3)
     const primeiroDiaSemana = new Date(ANO_ALVO, MES_ALVO, 1).getDay();
     const totalDiasMes = new Date(ANO_ALVO, MES_ALVO + 1, 0).getDate();
 
@@ -152,7 +194,6 @@ function gerarCalendario(agendasData) {
         grid.appendChild(vazio);
     }
 
-    // Criando os quadradinhos de cada dia
     for (let dia = 1; dia <= totalDiasMes; dia++) {
         const diaDiv = document.createElement('div');
         diaDiv.className = 'calendar-day';
@@ -160,25 +201,36 @@ function gerarCalendario(agendasData) {
 
         if (eventosMapeados[dia]) {
             diaDiv.classList.add('has-event');
-            
-            // Cria o Tooltip contendo todas as atividades registradas para aquele dia
+
             const tooltip = document.createElement('div');
             tooltip.className = 'tooltip';
-            
+
             let htmlTooltip = '';
             eventosMapeados[dia].forEach(ev => {
-                htmlTooltip += `<strong>${ev.hora || ''}</strong> - ${ev['descrição'] || ev.descricao}<br><hr style="border-color:#555;margin:4px 0;">`;
+                htmlTooltip += `<strong>${ev.hora || ''}</strong> - ${ev['descrição'] || ev.descricao || ''}<br><hr style="border-color:#555;margin:4px 0;">`;
             });
-            // Remove a última linha horizontal extra
             tooltip.innerHTML = htmlTooltip.slice(0, -4);
             diaDiv.appendChild(tooltip);
+
+            // Permite alternar a visualização da tooltip ao clicar/tocar (útil em celulares)
+            diaDiv.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.calendar-day').forEach(d => {
+                    if (d !== diaDiv) d.classList.remove('active-tooltip');
+                });
+                diaDiv.classList.toggle('active-tooltip');
+            });
         }
 
         grid.appendChild(diaDiv);
     }
+
+    // Fecha a tooltip se o usuário clicar fora em dispositivos móveis
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('active-tooltip'));
+    });
 }
 
-// Adicione esta função bem no final do seu arquivo app/script.js
 function getMonthName(monthIndex) {
     const meses = [
         "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
