@@ -3,8 +3,8 @@ const agendas = '?acao=agendas';
 const avisos = '?acao=avisos';
 const eventos = '?acao=eventos';
 
-const ANO_ALVO = 2026;
-const MES_ALVO = 6; // 0 = Janeiro, 6 = Julho
+const ANO_ALVO = new Date().getFullYear();
+const MES_ALVO = new Date().getMonth(); // 0 = Janeiro, 6 = Julho
 
 // Lista de thumbs para alternar dinamicamente no fundo do topo (Hero)
 const thumbsList = [
